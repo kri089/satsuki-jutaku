@@ -1,0 +1,427 @@
+---
+Metadata:
+  AWSToolsMetrics:
+    IaC_Generator: "arn:aws:cloudformation:ap-northeast-1:654654591579:generatedTemplate/dc141e74-3e33-4b0f-a079-def23e688de3"
+Resources:
+  EC2PrefixList:
+    UpdateReplacePolicy: "Retain"
+    Type: "AWS::EC2::PrefixList"
+    DeletionPolicy: "Retain"
+    Properties:
+      MaxEntries: 8
+      Entries:
+      - Cidr: "57.180.218.218/32"
+        Description: "???"
+      - Cidr: "208.127.164.191/32"
+        Description: "GlobalProtect"
+      - Cidr: "217.178.6.180/32"
+        Description: "????????IP"
+      - Cidr: "114.141.122.0/25"
+        Description: "paloaltonetworks"
+      - Cidr: "114.156.144.247/32"
+        Description: "??????????"
+      - Cidr: "126.197.99.177/32"
+        Description: "????"
+      - Cidr: "123.225.47.174/32"
+        Description: "??????????"
+      - Cidr: "126.253.14.124/30"
+        Description: "panda-world.ne.jp"
+      AddressFamily: "IPv4"
+      PrefixListName: "satsuki-jutuaku-admin"
+      Tags:
+      - Value: "cloudformation"
+        Key: "ManagedBy"
+  Route53ResolverResolverRuleAssociation:
+    UpdateReplacePolicy: "Retain"
+    Type: "AWS::Route53Resolver::ResolverRuleAssociation"
+    DeletionPolicy: "Retain"
+    Properties:
+      VPCId: "vpc-0423945ee91175775"
+      ResolverRuleId: "rslvr-autodefined-rr-internet-resolver"
+      Name: "System Rule Association"
+  EC2VPCGatewayAttachmentIGW:
+    UpdateReplacePolicy: "Retain"
+    Type: "AWS::EC2::VPCGatewayAttachment"
+    DeletionPolicy: "Retain"
+    Properties:
+      InternetGatewayId: "igw-0edf7aeaaea7bfbd6"
+      VpcId: "vpc-0423945ee91175775"
+  EC2Subnet:
+    UpdateReplacePolicy: "Retain"
+    Type: "AWS::EC2::Subnet"
+    DeletionPolicy: "Retain"
+    Properties:
+      MapPublicIpOnLaunch: false
+      EnableDns64: false
+      VpcId: "vpc-0423945ee91175775"
+      AvailabilityZoneId: "apne1-az2"
+      PrivateDnsNameOptionsOnLaunch:
+        EnableResourceNameDnsARecord: false
+        HostnameType: "ip-name"
+        EnableResourceNameDnsAAAARecord: false
+      AvailabilityZone: "ap-northeast-1d"
+      CidrBlock: "192.168.77.0/24"
+      Ipv6Native: false
+      Tags:
+      - Value: "subnet02"
+        Key: "Name"
+      - Value: "cloudformation"
+        Key: "ManagedBy"
+  EC2DHCPOptions:
+    UpdateReplacePolicy: "Retain"
+    Type: "AWS::EC2::DHCPOptions"
+    DeletionPolicy: "Retain"
+    Properties:
+      DomainName: "ap-northeast-1.compute.internal"
+      DomainNameServers:
+      - "AmazonProvidedDNS"
+      Tags: []
+  EC2SecurityGroup:
+    UpdateReplacePolicy: "Retain"
+    Type: "AWS::EC2::SecurityGroup"
+    DeletionPolicy: "Retain"
+    Properties:
+      GroupDescription: "default VPC security group"
+      GroupName: "default"
+      VpcId: "vpc-0423945ee91175775"
+      SecurityGroupIngress:
+      - CidrIp: "0.0.0.0/0"
+        IpProtocol: "-1"
+      - SourceSecurityGroupId: "sg-03644dc3d7855269a"
+        IpProtocol: "-1"
+        SourceSecurityGroupOwnerId: "654654591579"
+      SecurityGroupEgress:
+      - CidrIp: "0.0.0.0/0"
+        IpProtocol: "-1"
+      Tags:
+      - Value: "cloudformation"
+        Key: "ManagedBy"
+      - Value: "192.168.76"
+        Key: "Name"
+  EC2Route:
+    UpdateReplacePolicy: "Retain"
+    Type: "AWS::EC2::Route"
+    DeletionPolicy: "Retain"
+    Properties:
+      GatewayId: "igw-0edf7aeaaea7bfbd6"
+      RouteTableId: "rtb-015c90e955b416ebc"
+      DestinationCidrBlock: "0.0.0.0/0"
+  EC2SecurityGroupGF:
+    UpdateReplacePolicy: "Retain"
+    Type: "AWS::EC2::SecurityGroup"
+    DeletionPolicy: "Retain"
+    Properties:
+      GroupDescription: "dev_sg"
+      GroupName: "dev_sg"
+      VpcId: "vpc-0423945ee91175775"
+      SecurityGroupIngress:
+      - CidrIp: "0.0.0.0/0"
+        IpProtocol: "tcp"
+        FromPort: 80
+        ToPort: 80
+      - CidrIp: "0.0.0.0/0"
+        IpProtocol: "tcp"
+        FromPort: 995
+        ToPort: 995
+      - IpProtocol: "tcp"
+        FromPort: 3128
+        ToPort: 3128
+        SourcePrefixListId: "pl-06bdae656f38a3998"
+      - CidrIp: "0.0.0.0/0"
+        IpProtocol: "tcp"
+        FromPort: 143
+        ToPort: 143
+      - CidrIp: "0.0.0.0/0"
+        IpProtocol: "tcp"
+        FromPort: 5173
+        ToPort: 5173
+      - CidrIp: "0.0.0.0/0"
+        IpProtocol: "tcp"
+        FromPort: 465
+        ToPort: 465
+      - IpProtocol: "tcp"
+        FromPort: 3389
+        ToPort: 3389
+        SourcePrefixListId: "pl-06bdae656f38a3998"
+      - IpProtocol: "tcp"
+        FromPort: 443
+        ToPort: 443
+        SourcePrefixListId: "pl-06bdae656f38a3998"
+      - IpProtocol: "tcp"
+        FromPort: 2022
+        ToPort: 2022
+        SourcePrefixListId: "pl-06bdae656f38a3998"
+      - CidrIp: "0.0.0.0/0"
+        IpProtocol: "icmp"
+        FromPort: -1
+        ToPort: -1
+      - CidrIp: "192.168.76.0/24"
+        IpProtocol: "-1"
+      - IpProtocol: "tcp"
+        FromPort: 22
+        ToPort: 22
+        SourcePrefixListId: "pl-06bdae656f38a3998"
+      - CidrIp: "0.0.0.0/0"
+        IpProtocol: "tcp"
+        FromPort: 993
+        ToPort: 993
+      - CidrIp: "0.0.0.0/0"
+        IpProtocol: "tcp"
+        FromPort: 8000
+        ToPort: 8000
+      - CidrIp: "10.0.0.1/32"
+        IpProtocol: "tcp"
+        FromPort: 25
+        ToPort: 25
+      - IpProtocol: "tcp"
+        FromPort: 3000
+        ToPort: 3000
+        SourcePrefixListId: "pl-06bdae656f38a3998"
+      - CidrIp: "0.0.0.0/0"
+        IpProtocol: "tcp"
+        FromPort: 587
+        ToPort: 587
+      SecurityGroupEgress:
+      - CidrIp: "0.0.0.0/0"
+        IpProtocol: "tcp"
+        FromPort: 80
+        ToPort: 80
+      - CidrIp: "10.0.0.0/8"
+        IpProtocol: "tcp"
+        FromPort: 995
+        ToPort: 995
+      - CidrIp: "0.0.0.0/0"
+        IpProtocol: "tcp"
+        FromPort: 3128
+        ToPort: 3128
+      - CidrIp: "10.0.0.0/8"
+        IpProtocol: "tcp"
+        FromPort: 143
+        ToPort: 143
+      - CidrIp: "10.0.0.0/8"
+        IpProtocol: "tcp"
+        FromPort: 465
+        ToPort: 465
+      - CidrIp: "0.0.0.0/0"
+        IpProtocol: "udp"
+        FromPort: 53
+        ToPort: 53
+      - CidrIp: "0.0.0.0/0"
+        IpProtocol: "icmp"
+        FromPort: -1
+        ToPort: -1
+      - CidrIp: "0.0.0.0/0"
+        IpProtocol: "tcp"
+        FromPort: 443
+        ToPort: 443
+      - CidrIp: "0.0.0.0/0"
+        IpProtocol: "tcp"
+        FromPort: 2022
+        ToPort: 2022
+      - CidrIp: "192.168.76.0/24"
+        IpProtocol: "-1"
+      - CidrIp: "1.33.169.124/32"
+        IpProtocol: "-1"
+      - CidrIp: "1.33.168.2/32"
+        IpProtocol: "-1"
+      - CidrIp: "10.0.0.0/8"
+        IpProtocol: "tcp"
+        FromPort: 110
+        ToPort: 110
+      - CidrIp: "0.0.0.0/0"
+        IpProtocol: "tcp"
+        FromPort: 993
+        ToPort: 993
+      - CidrIp: "0.0.0.0/0"
+        IpProtocol: "tcp"
+        FromPort: 22
+        ToPort: 22
+      - CidrIp: "10.0.0.0/8"
+        IpProtocol: "tcp"
+        FromPort: 25
+        ToPort: 25
+      - CidrIp: "0.0.0.0/0"
+        IpProtocol: "tcp"
+        FromPort: 53
+        ToPort: 53
+      - CidrIp: "0.0.0.0/0"
+        IpProtocol: "tcp"
+        FromPort: 3000
+        ToPort: 3000
+      - CidrIp: "192.168.76.0/24"
+        IpProtocol: "udp"
+        FromPort: 0
+        ToPort: 65535
+      - CidrIp: "10.0.0.0/8"
+        IpProtocol: "tcp"
+        FromPort: 587
+        ToPort: 587
+  EC2SubnetNetworkAclAssociation:
+    UpdateReplacePolicy: "Retain"
+    Type: "AWS::EC2::SubnetNetworkAclAssociation"
+    DeletionPolicy: "Retain"
+    Properties:
+      NetworkAclId: "acl-0a53687ffa8fff07a"
+      SubnetId: "subnet-0b4da10a5493ebaa0"
+  EC2SubnetNetworkAclAssociationJM:
+    UpdateReplacePolicy: "Retain"
+    Type: "AWS::EC2::SubnetNetworkAclAssociation"
+    DeletionPolicy: "Retain"
+    Properties:
+      NetworkAclId: "acl-0a53687ffa8fff07a"
+      SubnetId: "subnet-088cd5fcedce2c728"
+  EC2SecurityGroupIngressXh:
+    UpdateReplacePolicy: "Retain"
+    Type: "AWS::EC2::SecurityGroupIngress"
+    DeletionPolicy: "Retain"
+    Properties:
+      GroupName: "dev_sg"
+      IpProtocol: "tcp"
+      FromPort: 3389
+      ToPort: 3389
+      SourcePrefixListId: "pl-06bdae656f38a3998"
+      GroupId: "sg-090cadf334590ee28"
+  EC2SecurityGroupIngressGA:
+    UpdateReplacePolicy: "Retain"
+    Type: "AWS::EC2::SecurityGroupIngress"
+    DeletionPolicy: "Retain"
+    Properties:
+      GroupName: "dev_sg"
+      IpProtocol: "tcp"
+      FromPort: 443
+      ToPort: 443
+      SourcePrefixListId: "pl-06bdae656f38a3998"
+      GroupId: "sg-090cadf334590ee28"
+  EC2SecurityGroupIngress:
+    UpdateReplacePolicy: "Retain"
+    Type: "AWS::EC2::SecurityGroupIngress"
+    DeletionPolicy: "Retain"
+    Properties:
+      GroupName: "dev_sg"
+      IpProtocol: "tcp"
+      FromPort: 3128
+      ToPort: 3128
+      SourcePrefixListId: "pl-06bdae656f38a3998"
+      GroupId: "sg-090cadf334590ee28"
+  EC2VPC:
+    UpdateReplacePolicy: "Retain"
+    Type: "AWS::EC2::VPC"
+    DeletionPolicy: "Retain"
+    Properties:
+      CidrBlock: "192.168.76.0/22"
+      EnableDnsSupport: true
+      InstanceTenancy: "default"
+      EnableDnsHostnames: false
+      Tags:
+      - Value: "vpc01"
+        Key: "Name"
+      - Value: "cloudformation"
+        Key: "ManagedBy"
+  EC2SecurityGroupIngressV3:
+    UpdateReplacePolicy: "Retain"
+    Type: "AWS::EC2::SecurityGroupIngress"
+    DeletionPolicy: "Retain"
+    Properties:
+      GroupName: "dev_sg"
+      IpProtocol: "tcp"
+      FromPort: 3000
+      ToPort: 3000
+      SourcePrefixListId: "pl-06bdae656f38a3998"
+      GroupId: "sg-090cadf334590ee28"
+  EC2VPCDHCPOptionsAssociation:
+    UpdateReplacePolicy: "Retain"
+    Type: "AWS::EC2::VPCDHCPOptionsAssociation"
+    DeletionPolicy: "Retain"
+    Properties:
+      VpcId: "vpc-0423945ee91175775"
+      DhcpOptionsId: "dopt-098df8025a141bcee"
+  EC2RouteTable:
+    UpdateReplacePolicy: "Retain"
+    Type: "AWS::EC2::RouteTable"
+    DeletionPolicy: "Retain"
+    Properties:
+      VpcId: "vpc-0423945ee91175775"
+      Tags:
+      - Value: "cloudformation"
+        Key: "ManagedBy"
+      - Value: "rt01"
+        Key: "Name"
+  EC2SecurityGroupIngressAy:
+    UpdateReplacePolicy: "Retain"
+    Type: "AWS::EC2::SecurityGroupIngress"
+    DeletionPolicy: "Retain"
+    Properties:
+      GroupName: "dev_sg"
+      IpProtocol: "tcp"
+      FromPort: 22
+      ToPort: 22
+      SourcePrefixListId: "pl-06bdae656f38a3998"
+      GroupId: "sg-090cadf334590ee28"
+  EC2InternetGateway:
+    UpdateReplacePolicy: "Retain"
+    Type: "AWS::EC2::InternetGateway"
+    DeletionPolicy: "Retain"
+    Properties:
+      Tags:
+      - Value: "igw01"
+        Key: "Name"
+      - Value: "cloudformation"
+        Key: "ManagedBy"
+  EC2NetworkAcl:
+    UpdateReplacePolicy: "Retain"
+    Type: "AWS::EC2::NetworkAcl"
+    DeletionPolicy: "Retain"
+    Properties:
+      VpcId: "vpc-0423945ee91175775"
+      Tags:
+      - Value: "cloudformation"
+        Key: "ManagedBy"
+  EC2SecurityGroupIngressFK:
+    UpdateReplacePolicy: "Retain"
+    Type: "AWS::EC2::SecurityGroupIngress"
+    DeletionPolicy: "Retain"
+    Properties:
+      GroupName: "dev_sg"
+      IpProtocol: "tcp"
+      FromPort: 2022
+      ToPort: 2022
+      SourcePrefixListId: "pl-06bdae656f38a3998"
+      GroupId: "sg-090cadf334590ee28"
+  EC2RouteKx:
+    UpdateReplacePolicy: "Retain"
+    Type: "AWS::EC2::Route"
+    DeletionPolicy: "Retain"
+    Properties:
+      RouteTableId: "rtb-015c90e955b416ebc"
+      DestinationCidrBlock: "192.168.76.0/22"
+      GatewayId: "local"
+      VpcEndpointId: "local"
+  EC2SubnetOp:
+    UpdateReplacePolicy: "Retain"
+    Type: "AWS::EC2::Subnet"
+    DeletionPolicy: "Retain"
+    Properties:
+      MapPublicIpOnLaunch: false
+      EnableDns64: false
+      VpcId: "vpc-0423945ee91175775"
+      AvailabilityZoneId: "apne1-az4"
+      PrivateDnsNameOptionsOnLaunch:
+        EnableResourceNameDnsARecord: false
+        HostnameType: "ip-name"
+        EnableResourceNameDnsAAAARecord: false
+      AvailabilityZone: "ap-northeast-1a"
+      CidrBlock: "192.168.76.0/24"
+      Ipv6Native: false
+      Tags:
+      - Value: "subnet01"
+        Key: "Name"
+      - Value: "cloudformation"
+        Key: "ManagedBy"
+  EC2RouteNy:
+    UpdateReplacePolicy: "Retain"
+    Type: "AWS::EC2::Route"
+    DeletionPolicy: "Retain"
+    Properties:
+      DestinationPrefixListId: "pl-61a54008"
+      VpcEndpointId: "vpce-0f50096b4e0d598d0"
+      RouteTableId: "rtb-015c90e955b416ebc"
