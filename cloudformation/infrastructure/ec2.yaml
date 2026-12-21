@@ -1,0 +1,116 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: EC2 instances for Web/Application tier (2 instances for prod, 1 for dev/stg)
+
+Metadata:
+  StackName: 'satsuki-sbx-acm'
+  Region: 'ap-northeast-1
+
+Parameters:
+  EnvironmentName:
+    Type: String
+  EnvType:
+    Type: String
+    Default: prod
+    AllowedValues:
+      - prod
+      - stg
+      - dev
+  InstanceType:
+    Type: String
+    Default: t3.medium
+  PrivateSubnet1:
+    Type: AWS::EC2::Subnet::Id
+  PrivateSubnet2:
+    Type: AWS::EC2::Subnet::Id
+  SecurityGroup:
+    Type: AWS::EC2::SecurityGroup::Id
+  TargetGroupArn:
+    Type: String
+  LatestAmiId:
+    Type: AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>
+    Default: /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64
+
+Conditions:
+  IsProd: !Equals [!Ref EnvType, prod]
+
+Resources:
+  # EC2用 IAMロール（SSM Session Manager・CloudWatch・S3アクセス用）
+  EC2InstanceRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: https://amazonaws.com
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore
+        - arn:aws:iam::aws:policy/CloudWatchAgentServerPolicy
+
+  EC2InstanceProfile:
+    Type: AWS::IAM::InstanceProfile
+    Properties:
+      Roles:
+        - !Ref EC2InstanceRole
+
+  # 1台目のEC2（本番・検証ともに起動）
+  WebServer1:
+    Type: AWS::EC2::Instance
+    Properties:
+      ImageId: !Ref LatestAmiId
+      InstanceType: !Ref InstanceType
+      IamInstanceProfile: !Ref EC2InstanceProfile
+      SubnetId: !Ref PrivateSubnet1
+      SecurityGroupIds:
+        - !Ref SecurityGroup
+      MetadataOptions:
+        HttpTokens: required # IMDSv2を強制（セキュリティベストプラクティス）
+      Tags:
+        - Key: Name
+          Value: !Sub '${EnvironmentName}-web-01'
+
+  # 2台目のEC2（本番環境 IsProd の場合のみ起動）
+  WebServer2:
+    Type: AWS::EC2::Instance
+    Condition: IsProd
+    Properties:
+      ImageId: !Ref LatestAmiId
+      InstanceType: !Ref InstanceType
+      IamInstanceProfile: !Ref EC2InstanceProfile
+      SubnetId: !Ref PrivateSubnet2
+      SecurityGroupIds:
+        - !Ref SecurityGroup
+      MetadataOptions:
+        HttpTokens: required
+      Tags:
+        - Key: Name
+          Value: !Sub '${EnvironmentName}-web-02'
+
+  # 1台目をALBターゲットグループへ登録
+  TargetGroupAttachment1:
+    Type: AWS::ElasticLoadBalancingV2::TargetGroupAttachment
+    Properties:
+      TargetGroupArn: !Ref TargetGroupArn
+      TargetId: !Ref WebServer1
+      Port: 80
+
+  # 2台目をALBターゲットグループへ登録（本番のみ）
+  TargetGroupAttachment2:
+    Type: AWS::ElasticLoadBalancingV2::TargetGroupAttachment
+    Condition: IsProd
+    Properties:
+      TargetGroupArn: !Ref TargetGroupArn
+      TargetId: !Ref WebServer2
+      Port: 80
+
+Outputs:
+  WebServer1Id:
+    Value: !Ref WebServer1
+  WebServer2Id:
+    Condition: IsProd
+    Value: !Ref WebServer2
+  EC2InstanceRoleArn:
+    Value: !GetAtt EC2InstanceRole.Arn
+

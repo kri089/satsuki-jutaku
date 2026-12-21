@@ -1,0 +1,28 @@
+---
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Route 53 Public Hosted Zone
+
+Metadata:
+  StackName: 'satsuki-sbx-acm'
+  Region: 'ap-northeast-1'
+
+Resources:
+  HostedZone:
+    Type: AWS::Route53::HostedZone
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      Name: "satsuki-jutaku.shpo.live-on.net."
+      HostedZoneConfig:
+        Comment: "Public hosted zone"
+
+
+Outputs:
+  HostedZoneId:
+    Description: "Route 53 Hosted Zone ID"
+    Value: !Ref HostedZone
+    Export:
+      Name: "HostedZoneId"
+  NameServers:
+    Description: "Name Servers (Register these at your domain registrar)"
+    Value: !Join [", ", !GetAtt HostedZone.NameServers]

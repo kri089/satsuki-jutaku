@@ -1,0 +1,129 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Static content delivery with S3, CloudFront (OAC), and Route53
+
+Metadata:
+  StackName: 'satsuki-sbx-cloudfront'
+  Region: 'ap-northeast-1'
+
+Parameters:
+  SiteName:
+    Type: String
+    Default: satsuki
+
+  Domain:
+    Type: String
+    Default: shpo.live-on.net
+
+  EnvironmentName:
+    Type: String
+  DomainName:
+    Type: String
+    Description: Domain name for CloudFront (e.g., http://example.com)
+  HostedZoneId:
+    Type: AWS::Route53::HostedZone::Id
+    Description: Route53 Hosted Zone ID
+  CertificateArn:
+    Type: String
+    Description: ACM Certificate ARN in us-east-1 region
+
+Resources:
+  # 1. 静的コンテンツ用S3バケット（パブリックアクセス完全ブロック）
+  StaticAssetsBucket:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+#   DeletionPolicy: Retain
+#   UpdateReplacePolicy: Retain
+    Properties:
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      CorsConfiguration:
+        CorsRules:
+          - AllowedHeaders: ['*']
+            AllowedMethods: [GET, HEAD]
+            AllowedOrigins: ['*'] # 必要に応じて本番ドメイン（https://example.com）に限定
+            MaxAge: 3600
+
+  # 2. CloudFront OAC（Origin Access Control）
+  CloudFrontOAC:
+    Type: AWS::CloudFront::OriginAccessControl
+    Properties:
+      OriginAccessControlConfig:
+#       Name: !Sub '${EnvironmentName}-${SiteName}-oac'
+        Name: !Sub '${EnvironmentName}-${SiteName}-${DomainName}'
+        OriginAccessControlOriginType: s3
+        SigningBehavior: always
+        SigningProtocol: sigv4
+
+  # 3. CloudFront ディストリビューション
+  StaticDistribution:
+    Type: AWS::CloudFront::Distribution
+    Properties:
+      DistributionConfig:
+        Enabled: true
+        DefaultRootObject: index.html
+        HttpVersion: http2and3
+        Aliases:
+          - !Sub '${EnvironmentName}.${SiteName}.${DomainName}'
+        Origins:
+          - Id: S3Origin
+            DomainName: !GetAtt StaticAssetsBucket.RegionalDomainName
+            S3OriginConfig:
+              OriginAccessIdentity: ''
+            OriginAccessControlId: !GetAtt CloudFrontOAC.Id
+        DefaultCacheBehavior:
+          TargetOriginId: S3Origin
+          ViewerProtocolPolicy: redirect-to-https
+          AllowedMethods: [GET, HEAD, OPTIONS]
+          CachedMethods: [GET, HEAD]
+          Compress: true
+          # AWSマネージドキャッシュポリシー（CachingOptimized）
+          CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6
+        ViewerCertificate:
+          AcmCertificateArn: !Ref CertificateArn
+          SslSupportMethod: sni-only
+          MinimumProtocolVersion: TLSv1.2_2021
+
+  # 4. S3バケットポリシー（作成したCloudFrontからのみ読み取り許可）
+  StaticAssetsBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref StaticAssetsBucket
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: AllowCloudFrontServicePrincipal
+            Effect: Allow
+            Principal:
+              Service: cloudfront.amazonaws.com
+            Action: s3:GetObject
+            Resource: !Sub '${StaticAssetsBucket.Arn}/*'
+            Condition:
+              StringEquals:
+                AWS:SourceArn: !Sub 'arn:aws:cloudfront::${AWS::AccountId}:distribution/${StaticDistribution}'
+
+  # 5. Route53 レコード（Alias Aレコード）
+  DnsRecord:
+    Type: AWS::Route53::RecordSet
+    Properties:
+      HostedZoneId: !Ref HostedZoneId
+      Name: !Sub '${EnvironmentName}.${SiteName}.${DomainName}'
+      Type: A
+      AliasTarget:
+        DNSName: !GetAtt StaticDistribution.DomainName
+        # CloudFrontの固定ホストゾーンID
+        HostedZoneId: Z2FDTNDATAQYW2
+
+Outputs:
+  StaticBucketName:
+    Value: !Ref StaticAssetsBucket
+  CloudFrontDomainName:
+    Value: !GetAtt StaticDistribution.DomainName
+
