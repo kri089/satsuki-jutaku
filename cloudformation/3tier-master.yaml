@@ -208,3 +208,14 @@ Outputs:
           - ALB
           - Outputs.LoadBalancerUrl
         - /
+
+
+
+
+# "${Env}:${SiteName}:HostedZoneId"
+# "${Env}:${SiteName}:CloudFrontCertificateArn"
+# "${Env}:${SiteName}:CloudFrontCertificateArn"
+# "${Env}:${SiteName}:HostedZoneId"
+# "${Env}:${SiteName}:SecurityGroupId"
+# "${Env}:${SiteName}:SecurityGroupId"
+# "${Env}:${SiteName}:Subnet01Id"
