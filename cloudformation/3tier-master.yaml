@@ -1,0 +1,210 @@
+# 親テンプレート／司令塔
+
+
+---
+AWSTemplateFormatVersion: "2010-09-09"
+
+Description: "\nThis template deploys a VPC, with a pair of public and private subnets\
+  \ spread  across two Availabilty Zones. It deploys an Internet Gateway, with a default\
+  \  route on the public subnets. It deploys a pair of NAT Gateways (one in each AZ),\
+  \  and default routes for them in the private subnets.\nIt then deploys a highly\
+  \ available EC2 cluster using an AutoScaling Group, with  EC2 hosts distributed\
+  \ across multiple Availability Zones. \nFinally, it deploys a pair of example EC2\
+  \ services from containers published in  Amazon EC2 Container Registry (Amazon ECR).\n\
+  Last Modified: 22nd September 2016 Author: Paul Maddox <pmaddox@amazon.com>\n"
+
+Metadata:
+# StackName: 'satsuki-prd-base'
+# Region: 'ap-northeast-1'
+
+Parameters:
+  SiteName:
+    Type: String
+    Default: satsuki
+
+  Domain:
+    Type: String
+    Default: shpo.live-on.net
+
+  Env:
+    Type: String
+    Description: Environment prefix (e.g., sbx, qas, prd)
+    Default: prd
+    AllowedValues:
+      - sbx
+      - dev
+      - qas
+      - prd
+
+  VpcCIDR:
+    Type: String
+    Default: 192.168.64.0/21
+    Description: CIDR block for the VPC
+
+  PrivateSubnet1CIDR:
+    Type: String
+    Default: 192.168.64.0/24
+    Description: CIDR block for private subnet 1
+
+  PrivateSubnet2CIDR:
+    Type: String
+    Default: 192.168.65.0/24
+    Description: CIDR block for private subnet 2
+
+  PublicSubnet1CIDR:
+    Type: String
+    Default: 192.168.66.0/24
+    Description: CIDR block for public subnet 1
+
+  PublicSubnet2CIDR:
+    Type: String
+    Default: 192.168.67.0/24
+    Description: CIDR block for public subnet 2
+
+Resources:
+  VPC:
+    Type: AWS::CloudFormation::Stack
+    Properties:
+      TemplateURL: https://cfn-template-satsuki-3tier.s3.ap-northeast-1.amazonaws.com/infrastructure/vpc.yaml
+      Parameters:
+        EnvironmentName: !Sub '${SiteName}-${Env}'
+        VpcCIDR: !Ref VpcCIDR
+        PrivateSubnet1CIDR: !Ref PrivateSubnet1CIDR
+        PrivateSubnet2CIDR: !Ref PrivateSubnet2CIDR
+        PublicSubnet1CIDR: !Ref PublicSubnet1CIDR
+        PublicSubnet2CIDR: !Ref PublicSubnet2CIDR
+  SecurityGroups:
+    Type: AWS::CloudFormation::Stack
+    Properties:
+      TemplateURL: https://cfn-template-satsuki-3tier.s3.ap-northeast-1.amazonaws.com/infrastructure/security-groups.yaml
+      Parameters:
+        EnvironmentName:
+          !Sub '${SiteName}-${Env}'
+        VPC:
+          Fn::GetAtt:
+          - VPC
+          - Outputs.VPC
+  ALB:
+    Type: AWS::CloudFormation::Stack
+    Properties:
+      TemplateURL: https://cfn-template-satsuki-3tier.s3.ap-northeast-1.amazonaws.com/infrastructure/load-balancers.yaml
+      Parameters:
+        EnvironmentName:
+          !Sub '${SiteName}-${Env}'
+        VPC:
+          Fn::GetAtt:
+          - VPC
+          - Outputs.VPC
+        Subnets:
+          Fn::GetAtt:
+          - VPC
+          - Outputs.PublicSubnets
+        SecurityGroup:
+          Fn::GetAtt:
+          - SecurityGroups
+          - Outputs.LoadBalancerSecurityGroup
+  EC2:
+    Type: AWS::CloudFormation::Stack
+    Properties:
+      TemplateURL: https://cfn-template-satsuki-3tier.s3.ap-northeast-1.amazonaws.com/infrastructure/ec2.yaml
+      Parameters:
+        EnvironmentName:
+          !Sub '${SiteName}-${Env}'
+        InstanceType: t3.micro
+        ClusterSize: 4
+        VPC:
+          Fn::GetAtt:
+          - VPC
+          - Outputs.VPC
+        SecurityGroup:
+          Fn::GetAtt:
+          - SecurityGroups
+          - Outputs.EC2HostSecurityGroup
+        Subnets:
+          Fn::GetAtt:
+          - VPC
+          - Outputs.PrivateSubnets
+  RDS:
+  CF-S3:
+
+# ProductService:
+#   Type: AWS::CloudFormation::Stack
+#   Properties:
+#     TemplateURL: https://cfn-template-satsuki-3tier.s3.ap-northeast-1.amazonaws.com/services/product-service/service.yaml
+#     Parameters:
+#       VPC:
+#         Fn::GetAtt:
+#         - VPC
+#         - Outputs.VPC
+#       Cluster:
+#         Fn::GetAtt:
+#         - EC2
+#         - Outputs.Cluster
+#       DesiredCount: 2
+#       Listener:
+#         Fn::GetAtt:
+#         - ALB
+#         - Outputs.Listener
+#       Path: /products
+# WebsiteService:
+#   Type: AWS::CloudFormation::Stack
+#   Properties:
+#     TemplateURL: https://s3.amazonaws.com/cfn-template-satsuki-3tier/services/website-service/service.yaml
+#     Parameters:
+#       VPC:
+#         Fn::GetAtt:
+#         - VPC
+#         - Outputs.VPC
+#       Cluster:
+#         Fn::GetAtt:
+#         - EC2
+#         - Outputs.Cluster
+#       DesiredCount: 2
+#       ProductServiceUrl:
+#         Fn::Join:
+#         - /
+#         - - Fn::GetAtt:
+#             - ALB
+#             - Outputs.LoadBalancerUrl
+#           - products
+#       Listener:
+#         Fn::GetAtt:
+#         - ALB
+#         - Outputs.Listener
+#       Path: /
+#       EC2ServiceAutoScalingRoleARN:
+#         Fn::GetAtt:
+#         - EC2
+#         - Outputs.EC2ServiceAutoScalingRole
+# LifecycleHook:
+#   Type: AWS::CloudFormation::Stack
+#   Properties:
+#     TemplateURL: https://s3.amazonaws.com/cfn-template-satsuki-3tier/infrastructure/lifecyclehook.yaml
+#     Parameters:
+#       Cluster:
+#         Fn::GetAtt:
+#         - EC2
+#         - Outputs.Cluster
+#       EC2AutoScalingGroupName:
+#         Fn::GetAtt:
+#         - EC2
+#         - Outputs.EC2AutoScalingGroupName
+Outputs:
+  ProductServiceUrl:
+    Description: The URL endpoint for the product service
+    Value:
+      Fn::Join:
+      - /
+      - - Fn::GetAtt:
+          - ALB
+          - Outputs.LoadBalancerUrl
+        - products
+  WebsiteServiceUrl:
+    Description: The URL endpoint for the website service
+    Value:
+      Fn::Join:
+      - ''
+      - - Fn::GetAtt:
+          - ALB
+          - Outputs.LoadBalancerUrl
+        - /
