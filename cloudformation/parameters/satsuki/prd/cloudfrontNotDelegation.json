@@ -1,0 +1,4 @@
+{
+  "CertificateArn": "arn:aws:acm:us-east-1:654654591579:certificate/c1d4f791-b5a7-45d5-98f9-dda0b524eab4"
+  "CreateDnsRecord": "false"
+}
