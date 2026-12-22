@@ -1,0 +1,80 @@
+---
+AWSTemplateFormatVersion: "2010-09-09"
+Description: ACM Certificate for CloudFront (External DNS)
+
+Metadata:
+  StackName: 'satsuki-sbx-acm'
+  Region: 'us-east-1'
+
+Rules:
+  CheckRegion:
+    Assertions:
+      - Assert: !Equals [!Ref 'AWS::Region', 'us-east-1']
+        AssertDescription: >-
+          'This stack must be deployed in us-east-1 ().'
+
+Parameters:
+  SiteName:
+    Type: String
+    Default: ""
+
+  DomainName:
+    Type: String
+    Default: ""
+
+  EnvironmentName:
+    Type: String
+    Default: ""
+
+# Env:
+#   Type: String
+#   Default: ""
+
+  # ap-northeast-1 の ZoneId から転記してくる
+  HostedZoneId:
+    Type: String
+    Default: Z0123456789ABCDEFGHIJ
+#   Default: Z018689514ML6L8Q62YY2
+
+# VPC:
+#   Type: String
+#   Default: ""
+
+Conditions:
+  IsProd: !Equals [!Ref EnvironmentName, "prd"]
+
+Resources:
+  CloudFrontCertificate:
+    Type: AWS::CertificateManager::Certificate
+    Properties:
+      DomainName: !If
+        - IsProd
+        - !Sub "${DomainName}"
+        - !Sub "${EnvironmentName}.${DomainName}"
+      SubjectAlternativeNames: !If
+        - IsProd
+        - - www.satsuki-jutaku.mlit.go.jp
+          - satsuki-jutaku.mlit.go.jp
+        - !Ref AWS::NoValue
+      ValidationMethod: DNS
+      DomainValidationOptions:
+        - DomainName: !If
+            - IsProd
+            - !Sub "${SiteName}.${DomainName}"
+            - !Sub "${EnvironmentName}.${DomainName}"
+          HostedZoneId: !Ref HostedZoneId
+ 
+#     DomainValidationOptions: !Sub "${SiteName}.${DomainName}"
+#         HostedZoneId: !Ref HostedZoneId
+
+Outputs:
+# HostedZoneId:
+#   Description: "Route 53 Hosted Zone ID (re-exported in us-east-1)"
+#   Value: !Ref HostedZoneId
+#   Export:
+#     Name: !Sub "${Env}:${SiteName}:HostedZoneId"
+  CertificateArn:
+    Description: ACM Certificate ARN for CloudFront
+    Value: !Ref CloudFrontCertificate
+    Export:
+      Name: !Sub "${EnvironmentName}:${SiteName}:CloudFrontCertificateArn"

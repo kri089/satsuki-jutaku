@@ -8,20 +8,20 @@ Metadata:
 Parameters:
   SiteName:
     Type: String
-    Default: satsuki
+    Default: ""
 
-  Domain:
+  DomainName:
     Type: String
-    Default: shpo.live-on.net
+    Default: ""
 
   EnvironmentName:
     Type: String
-  DomainName:
-    Type: String
-    Description: Domain name for CloudFront (e.g., http://example.com)
-  HostedZoneId:
-    Type: AWS::Route53::HostedZone::Id
-    Description: Route53 Hosted Zone ID
+    Default: ""
+
+# HostedZoneId:
+#   Type: AWS::Route53::HostedZone::Id
+#   Description: Route53 Hosted Zone ID
+
   CertificateArn:
     Type: String
     Description: ACM Certificate ARN in us-east-1 region
@@ -56,8 +56,8 @@ Resources:
     Type: AWS::CloudFront::OriginAccessControl
     Properties:
       OriginAccessControlConfig:
-#       Name: !Sub '${EnvironmentName}-${SiteName}-oac'
-        Name: !Sub '${EnvironmentName}-${SiteName}-${DomainName}'
+        Name: !Sub '${SiteName}-${EnvironmentName}-oac'
+#       Name: !Sub '${EnvironmentName}-${DomainName}'
         OriginAccessControlOriginType: s3
         SigningBehavior: always
         SigningProtocol: sigv4
@@ -71,7 +71,7 @@ Resources:
         DefaultRootObject: index.html
         HttpVersion: http2and3
         Aliases:
-          - !Sub '${EnvironmentName}.${SiteName}.${DomainName}'
+          - !Sub '${EnvironmentName}.${DomainName}'
         Origins:
           - Id: S3Origin
             DomainName: !GetAtt StaticAssetsBucket.RegionalDomainName
@@ -113,8 +113,9 @@ Resources:
   DnsRecord:
     Type: AWS::Route53::RecordSet
     Properties:
-      HostedZoneId: !Ref HostedZoneId
-      Name: !Sub '${EnvironmentName}.${SiteName}.${DomainName}'
+      HostedZoneId:
+        Fn::ImportValue: !Sub "${SiteName}-${EnvironmentName}-HostedZone"
+      Name: !Sub '${EnvironmentName}.${DomainName}'
       Type: A
       AliasTarget:
         DNSName: !GetAtt StaticDistribution.DomainName
@@ -126,4 +127,11 @@ Outputs:
     Value: !Ref StaticAssetsBucket
   CloudFrontDomainName:
     Value: !GetAtt StaticDistribution.DomainName
+
+
+
+
+# Domain Name:
+#   Type: String
+#   Description: Domain name for CloudFront (e.g., http://example.com)
 
