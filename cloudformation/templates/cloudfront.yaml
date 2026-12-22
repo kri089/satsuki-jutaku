@@ -106,7 +106,7 @@ Resources:
     Type: AWS::Route53::RecordSet
     Properties:
       HostedZoneId:
-        Fn::ImportValue: !Sub "${SiteName}-${EnvironmentName}-HostedZone"
+        Fn::ImportValue: !Sub "${SiteName}:${EnvironmentName}:HostedZone"
       Name: !Sub '${EnvironmentName}.${DomainName}'
       Type: A
       AliasTarget:
