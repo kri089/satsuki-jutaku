@@ -1,14 +1,5 @@
-[
-  {
-    "ParameterKey": "SiteName",
-    "ParameterValue": "satsuki"
-  },
-  {
-    "ParameterKey": "DomainName",
-    "ParameterValue": "satsuki-jutaku.shpo.live-on.net"
-  },
-  {
-    "ParameterKey": "EnvironmentName",
-    "ParameterValue": "sbx"
-  }
-]
+{
+  "SiteName": "satsuki",
+  "DomainName": "satsuki-jutaku.shpo.live-on.net",
+  "EnvironmentName": "sbx"
+}
