@@ -1,3 +1,11 @@
+# # sed -e '/^#$/,$d' satsuki2027.yaml -e 's/^#//'
+# :
+# aws cloudformation deploy \
+# --template-file satsuki-base.yaml \
+# --stack-name sbx-satsuki-base-stack \
+# --region ap-northeast-1 \
+# --capabilities CAPABILITY_IAM \
+# --profile shpo
 ---
 Metadata:
   AWSToolsMetrics:
@@ -104,11 +112,11 @@ Resources:
 #   UpdateReplacePolicy: "Retain"
     Type: "AWS::EC2::Route"
 #   DeletionPolicy: "Retain"
+    DependsOn: EC2VPCGatewayAttachmentIGW
     Properties:
       GatewayId: !Ref EC2InternetGateway
       RouteTableId: !Ref EC2RouteTable
       DestinationCidrBlock: "0.0.0.0/0"
-      DependsOn: EC2VPCGatewayAttachmentIGW
   EC2SecurityGroupGF:
 #   UpdateReplacePolicy: "Retain"
     Type: "AWS::EC2::SecurityGroup"
