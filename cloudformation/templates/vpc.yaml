@@ -16,10 +16,6 @@ Rules:
         AssertDescription: >-
           'This stack must be deployed in ap-northeast-1 (Tokyo).'
 
-Metadata:
-  StackName: 'satsuki-sbx-acm'
-  Region: 'ap-northeast-1'
-
 Parameters:
   SiteName:
     Description: Site name symbol
@@ -38,35 +34,35 @@ Parameters:
   VpcCIDR:
     Description: Please enter the IP range (CIDR notation) for this VPC
     Type: String
-    Default: 192.168.64.0/21
+    Default: 192.168.0.0/21
 
   PublicSubnet1CIDR:
     Description: >-
       Please enter the IP range (CIDR notation) for the public subnet in
       the first Availability Zone
     Type: String
-    Default: 192.168.66.0/24
+    Default: 192.168.1.0/24
 
   PublicSubnet2CIDR:
     Description: >-
       Please enter the IP range (CIDR notation) for the public subnet in
       the second Availability Zone
     Type: String
-    Default: 192.168.67.0/24
+    Default: 192.168.2.0/24
 
   PrivateSubnet1CIDR:
     Description: >-
       Please enter the IP range (CIDR notation) for the private subnet in
       the first Availability Zone
     Type: String
-    Default: 192.168.64.0/24
+    Default: 192.168.3.0/24
 
   PrivateSubnet2CIDR:
     Description: >-
       Please enter the IP range (CIDR notation) for the private subnet in
       the second Availability Zone
     Type: String
-    Default: 192.168.65.0/24
+    Default: 192.168.4.0/24
 
 Resources:
   VPC:
@@ -247,44 +243,44 @@ Outputs:
     Description: A reference to the created VPCId
     Value: !Ref VPC
     Export:
-      Name: !Sub '${SiteName}-${EnvironmentName}-VPC'
+      Name: !Sub '${SiteName}:${EnvironmentName}:VPC'
 
   PublicSubnets:
     Description: A list of the public subnets
     Value: !Join [",", [!Ref PublicSubnet1, !Ref PublicSubnet2]]
     Export:
-      Name: !Sub '${SiteName}-${EnvironmentName}-PublicSubnets'
+      Name: !Sub '${SiteName}:${EnvironmentName}:PublicSubnets'
 
   PrivateSubnets:
     Description: A list of the private subnets
     Value: !Join [",", [!Ref PrivateSubnet1, !Ref PrivateSubnet2]]
     Export:
-      Name: !Sub '${SiteName}-${EnvironmentName}-PrivateSubnets'
+      Name: !Sub '${SiteName}:${EnvironmentName}:PrivateSubnets'
 
   PublicSubnet1:
     Description: >-
       A reference to the public subnet in the 1st Availability Zone
     Value: !Ref PublicSubnet1
     Export:
-      Name: !Sub '${SiteName}-${EnvironmentName}-PublicSubnet1'
+      Name: !Sub '${SiteName}:${EnvironmentName}:PublicSubnet1'
 
   PublicSubnet2:
     Description: >-
       A reference to the public subnet in the 2nd Availability Zone
     Value: !Ref PublicSubnet2
     Export:
-      Name: !Sub '${SiteName}-${EnvironmentName}-PublicSubnet2'
+      Name: !Sub '${SiteName}:${EnvironmentName}:PublicSubnet2'
 
   PrivateSubnet1:
     Description: >-
       A reference to the private subnet in the 1st Availability Zone
     Value: !Ref PrivateSubnet1
     Export:
-      Name: !Sub '${SiteName}-${EnvironmentName}-PrivateSubnet1'
+      Name: !Sub '${SiteName}:${EnvironmentName}:PrivateSubnet1'
 
   PrivateSubnet2:
     Description: >-
       A reference to the private subnet in the 2nd Availability Zone
     Value: !Ref PrivateSubnet2
     Export:
-      Name: !Sub '${SiteName}-${EnvironmentName}-PrivateSubnet2'
+      Name: !Sub '${SiteName}:${EnvironmentName}:PrivateSubnet2'

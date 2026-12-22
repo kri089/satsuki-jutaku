@@ -1,10 +1,6 @@
 AWSTemplateFormatVersion: '2010-09-09'
 Description: Static content delivery with S3, CloudFront (OAC), and Route53
 
-Metadata:
-  StackName: 'satsuki-sbx-cloudfront'
-  Region: 'ap-northeast-1'
-
 Parameters:
   SiteName:
     Type: String
@@ -17,10 +13,6 @@ Parameters:
   EnvironmentName:
     Type: String
     Default: ""
-
-# HostedZoneId:
-#   Type: AWS::Route53::HostedZone::Id
-#   Description: Route53 Hosted Zone ID
 
   CertificateArn:
     Type: String
@@ -127,11 +119,4 @@ Outputs:
     Value: !Ref StaticAssetsBucket
   CloudFrontDomainName:
     Value: !GetAtt StaticDistribution.DomainName
-
-
-
-
-# Domain Name:
-#   Type: String
-#   Description: Domain name for CloudFront (e.g., http://example.com)
 
