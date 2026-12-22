@@ -27,6 +27,11 @@ Parameters:
     Type: String
     Default: Z0123456789ABCDEFGHIJ
 
+  SubjectAlternativeNames:
+    Type: CommaDelimitedList
+    Default: ""
+    Description: Comma-delimited list of SANs (e.g., https://example.com,example.com)
+
 Conditions:
   IsProd: !Equals [!Ref EnvironmentName, "prd"]
 
@@ -40,8 +45,7 @@ Resources:
         - !Sub "${EnvironmentName}.${DomainName}"
       SubjectAlternativeNames: !If
         - IsProd
-        - - www.satsuki-jutaku.mlit.go.jp
-          - satsuki-jutaku.mlit.go.jp
+        - !Ref SubjectAlternativeNames
         - !Ref AWS::NoValue
       ValidationMethod: DNS
       DomainValidationOptions:

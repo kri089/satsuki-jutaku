@@ -5,9 +5,3 @@
   "PublicSubnet1CIDR": "192.168.32.0/24",
   "PublicSubnet2CIDR": "192.168.35.0/24"
 }
-
-
-#vpc-0c81351ab16e6a7c4
-#subnet-0d6ca0050461018e5 192.168.32.0/24 1a Pub
-#subnet-04ad2b02b90df495f 192.168.33.0/24 1a Pri *
-#subnet-0bd925635f8f8aaf4 192.168.34.0/24 1c

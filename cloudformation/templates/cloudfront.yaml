@@ -16,7 +16,23 @@ Parameters:
 
   CertificateArn:
     Type: String
+    Default: ""
     Description: ACM Certificate ARN in us-east-1 region
+
+  HostedZoneId:
+    Type: String
+    Default: ""
+
+  CreateDnsRecord:
+    Type: String
+    AllowedValues: ["true", "false"]
+    Default: "true"
+
+Conditions:
+  # ARNが指定されているときだけカスタムSSLを有効にする条件
+  HasCert: !Not [!Equals [!Ref CertificateArn, ""]]
+  HasHostedZoneId: !Not [!Equals [!Ref HostedZoneId, ""]]
+  ShouldCreateDnsRecord: !Equals [!Ref CreateDnsRecord, "true"]
 
 Resources:
   # 1. 静的コンテンツ用S3バケット（パブリックアクセス完全ブロック）
@@ -62,8 +78,10 @@ Resources:
         Enabled: true
         DefaultRootObject: index.html
         HttpVersion: http2and3
-        Aliases:
-          - !Sub '${EnvironmentName}.${DomainName}'
+        Aliases: !If
+          - HasCert
+          - - !Sub '${EnvironmentName}.${DomainName}'
+          - !Ref AWS::NoValue
         Origins:
           - Id: S3Origin
             DomainName: !GetAtt StaticAssetsBucket.RegionalDomainName
@@ -78,10 +96,12 @@ Resources:
           Compress: true
           # AWSマネージドキャッシュポリシー（CachingOptimized）
           CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6
-        ViewerCertificate:
-          AcmCertificateArn: !Ref CertificateArn
-          SslSupportMethod: sni-only
-          MinimumProtocolVersion: TLSv1.2_2021
+        ViewerCertificate: !If
+          - HasCert
+          - AcmCertificateArn: !Ref CertificateArn
+            SslSupportMethod: sni-only
+            MinimumProtocolVersion: TLSv1.2_2021
+          - CloudFrontDefaultCertificate: true
 
   # 4. S3バケットポリシー（作成したCloudFrontからのみ読み取り許可）
   StaticAssetsBucketPolicy:
@@ -104,9 +124,15 @@ Resources:
   # 5. Route53 レコード（Alias Aレコード）
   DnsRecord:
     Type: AWS::Route53::RecordSet
+    # 3. リソース直下に Condition を指定
+    # （false ならこのリソース自体が作られない）
+    Condition: ShouldCreateDnsRecord
+
     Properties:
-      HostedZoneId:
-        Fn::ImportValue: !Sub "${SiteName}:${EnvironmentName}:HostedZone"
+      HostedZoneId: !If
+        - HasHostedZoneId
+        - !Ref HostedZoneId
+        - Fn::ImportValue: !Sub "${SiteName}:${EnvironmentName}:HostedZone"
       Name: !Sub '${EnvironmentName}.${DomainName}'
       Type: A
       AliasTarget:

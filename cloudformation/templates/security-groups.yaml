@@ -28,7 +28,7 @@ Resources:
     Type: AWS::EC2::SecurityGroup
     Properties:
       VpcId:
-        Fn::ImportValue: !Sub "${SiteName}-${EnvironmentName}-VPC"
+        Fn::ImportValue: !Sub "${SiteName}:${EnvironmentName}:VPC"
       GroupDescription: >-
         Access to the EC2 hosts and the tasks/containers that run on them
       SecurityGroupIngress:
@@ -47,10 +47,10 @@ Resources:
     Type: AWS::EC2::SecurityGroup
     Properties:
       VpcId:
-        Fn::ImportValue: !Sub "${SiteName}-${EnvironmentName}-VPC"
+        Fn::ImportValue: !Sub "${SiteName}:${EnvironmentName}:VPC"
       GroupDescription: Access to the load balancer from internet
       VpcId:
-        Fn::ImportValue: !Sub "${SiteName}-${EnvironmentName}-VPC"
+        Fn::ImportValue: !Sub "${SiteName}:${EnvironmentName}:VPC"
       SecurityGroupIngress:
         - IpProtocol: tcp
           FromPort: 80
