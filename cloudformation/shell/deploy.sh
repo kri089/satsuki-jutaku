@@ -38,7 +38,6 @@ trap 'rm -f "$TMP_PARAM_FILE"' EXIT
 # テンプレートの構文チェック（デプロイ前にローカルで弾く）
 echo "Validating template: ${TEMPLATE_FILE}..."
 aws cloudformation validate-template \
-  --profile satsuki \
   --template-body "file://${TEMPLATE_FILE}" \
   --region "$REGION" > /dev/null
 
@@ -61,7 +60,6 @@ fi
 # --parameters "file://${TMP_PARAM_FILE}" \
 echo "Deploying stack: ${STACK_NAME} (Region: ${REGION})..."
 aws cloudformation deploy \
-  --profile satsuki \
   --stack-name "$STACK_NAME" \
   --template-file "${TEMPLATE_FILE}" \
   --parameter-overrides "file://${TMP_PARAM_FILE}" \
