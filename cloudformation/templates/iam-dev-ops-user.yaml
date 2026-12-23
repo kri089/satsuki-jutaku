@@ -1,0 +1,43 @@
+---
+Metadata:
+  AWSToolsMetrics:
+    IaC_Generator: "arn:aws:cloudformation:ap-northeast-1:654654591579:generatedTemplate/41710870-5aa0-480e-b330-20ab658caa85"
+Resources:
+  IAMUserDevopsuser:
+    Type: "AWS::IAM::User"
+    DeletionPolicy: "Retain"
+    UpdateReplacePolicy: "Retain"
+    Properties:
+      Path: "/"
+      UserName: "dev-ops-user"
+      ManagedPolicyArns:
+      - "arn:aws:iam::aws:policy/IAMFullAccess"
+      - "arn:aws:iam::aws:policy/AmazonSSMReadOnlyAccess"
+      - "arn:aws:iam::aws:policy/IAMUserChangePassword"
+      - "arn:aws:iam::aws:policy/CloudFrontFullAccess"
+      - "arn:aws:iam::aws:policy/AmazonEC2FullAccess"
+      - "arn:aws:iam::aws:policy/AWSCloudFormationFullAccess"
+      - "arn:aws:iam::aws:policy/AmazonRoute53FullAccess"
+      - "arn:aws:iam::aws:policy/AWSCertificateManagerFullAccess"
+#     LoginProfile:
+#       Password: "TempPass1234!"
+#       PasswordResetRequired: true
+      Tags: []
+#     - Value: "Access for snapshot"
+#       Key: "AKIAZQ3DUKJNZQTA5JEV"
+
+  IAMUserAccessKey:
+    Type: "AWS::IAM::AccessKey"
+    Properties:
+      UserName: !Ref IAMUserDevopsuser
+
+
+Outputs:
+  AccessKeyId:
+    Description: "Generated Access Key ID"
+    Value: !Ref IAMUserAccessKey
+  SecretAccessKey:
+    Description: "Generated Secret Access Key"
+    Value: !GetAtt IAMUserAccessKey.SecretAccessKey
+
+
